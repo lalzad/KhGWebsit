@@ -1,0 +1,5 @@
+import type { ReactNode } from 'react'
+
+export function Panel({ children, className = '' }: { children: ReactNode; className?: string }) { return <section className={`rounded-2xl bg-white shadow-sm ${className}`}>{children}</section> }
+export function AdminButton({ children, type = 'button', variant = 'primary', onClick, disabled = false }: { children: ReactNode; type?: 'button' | 'submit'; variant?: 'primary' | 'ghost' | 'danger'; onClick?: () => void; disabled?: boolean }) { const styles = variant === 'danger' ? 'text-red-600 hover:bg-red-50' : variant === 'ghost' ? 'border border-slate-200 text-slate-600 hover:bg-slate-50' : 'bg-green text-white hover:bg-[#096b34]'; return <button type={type} onClick={onClick} disabled={disabled} className={`rounded-lg px-4 py-2 text-sm font-semibold transition disabled:opacity-40 ${styles}`}>{children}</button> }
+export function Field({ label, children }: { label: string; children: ReactNode }) { return <label className="grid gap-2 text-sm font-semibold text-slate-700">{label}{children}</label> }
