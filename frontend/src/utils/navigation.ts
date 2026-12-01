@@ -5,5 +5,6 @@ export const navigationLinks = [
   ['Projects', '/projects'],
   ['News', '/news'],
   ['Gallery', '/gallery'],
+  ['Apartment Sales', '/apartments'],
   ['Contact Us', '/contact'],
 ] as const

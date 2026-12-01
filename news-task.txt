@@ -1,0 +1,18 @@
+Inspect only the News Management Module of my KhG Website.
+
+Identify:
+1. Existing News page.
+2. Admin Dashboard sidebar.
+3. Admin routing.
+4. Existing backend news APIs.
+5. Database news models.
+
+Exclude node_modules, dist, build and .git.
+
+Do not modify any files.
+
+Provide a short report explaining:
+- Existing files.
+- Missing backend APIs.
+- Files that need modification.
+- How to integrate News Management into the admin dashboard.

@@ -4,3 +4,14 @@
 @tailwind utilities;
 @layer base { * { box-sizing: border-box; } html { scroll-behavior: smooth; } body { margin: 0; min-width: 320px; font-family: 'DM Sans', sans-serif; color: #18304d; } html[dir='rtl'] body { font-family: 'DM Sans', 'Vazirmatn', Tahoma, sans-serif; } html[dir='rtl'] .tracking-widest, html[dir='rtl'] .tracking-wide, html[dir='rtl'] .tracking-wider { letter-spacing: 0; } html[dir='rtl'] .uppercase { text-transform: none; } html[dir='rtl'] input, html[dir='rtl'] textarea, html[dir='rtl'] select { text-align: right; } a { color: inherit; text-decoration: none; } button, input, textarea, select { font: inherit; } }
 @layer components { .form-input { @apply mt-2 w-full border-0 border-b border-slate-300 bg-transparent px-0 py-3 text-sm font-normal normal-case tracking-normal outline-none focus:border-gold; } }
+@layer components {
+  .news-content h2 { @apply mt-10 font-display text-3xl text-navy; }
+  .news-content h3 { @apply mt-8 font-display text-2xl text-navy; }
+  .news-content p { @apply mt-5 leading-8 text-slate-600; }
+  .news-content a { @apply text-gold underline; }
+  .news-content ul { @apply mt-5 list-disc; padding-inline-start: 1.5rem; }
+  .news-content ol { @apply mt-5 list-decimal; padding-inline-start: 1.5rem; }
+  .news-content li { @apply my-2 leading-7 text-slate-600; }
+  .news-content img { @apply my-8 w-full rounded-xl object-cover; }
+  .news-content blockquote { @apply my-8 bg-mist p-5 text-lg leading-8 text-navy; border-inline-start: 4px solid #e5c477; }
+}

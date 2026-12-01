@@ -1,33 +1,248 @@
-import { useEffect, useState } from 'react'
-import { images, partners, projects, services } from '../data/site'
-import { Button, Container, PartnerLogos, ProjectCard, SectionHeading, ServiceCard, StatsCounter } from '../components/UI'
+import { useCallback, useEffect, useState } from 'react'
+import { Button, Container, ProjectCard, SectionHeading, ServiceCard, StatsCounter } from '../components/UI'
 import { SEO } from './Pages'
 import { useLanguage } from '../hooks/useLanguage'
+import { ErrorState, LoadingState, usePublishedData, type Partner, type PublicProject, type PublicService } from './public/shared'
+
+type HomepageContent = Record<string, string>
+
+function pick(content: HomepageContent, base: string, language: 'fa' | 'en') {
+  return content[`${base}_${language}`] || ''
+}
 
 export default function Home() {
   const { language } = useLanguage()
-  const isPersian = language === 'fa'
-  const [content, setContent] = useState<Record<string, string>>({})
-  useEffect(() => { fetch('/api/settings/public').then(response => response.json()).then(records => { const homepage = records.find((record: { key: string }) => record.key === 'homepage')?.value; if (homepage) setContent(homepage) }).catch(() => undefined) }, [])
-  const persianServices = ['ساختمان‌سازی', 'راه‌سازی', 'پل‌سازی', 'توسعه زیربناها', 'مشاوره مهندسی', 'نظارت پروژه']
-  const persianProjects = ['توسعه جاده حلقوی کابل', 'مرکز تجاری خراسان', 'بازسازی پل سالنگ']
-  return <main>
-    <SEO title={isPersian ? 'همگام با جهان، در مسیر پیشرفت' : 'In Step With the World, On the Path to Progress'} description={isPersian ? 'خراسانی گروپ؛ پیشگام در ساختمان‌سازی، زیربنا، مهندسی و توسعه جامعه در افغانستان.' : 'Khorasani Group delivers premium construction, infrastructure, engineering, and community development across Afghanistan.'} />
-    <section className="relative flex min-h-[calc(100vh-32px)] items-center overflow-hidden bg-cover bg-center text-white" style={{ backgroundImage: `linear-gradient(90deg,rgba(11,122,59,.92),rgba(55,65,81,.52)),url(${content.hero_image_url || images.hero})` }}>
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgba(201,162,39,.28),transparent_32%)]" />
-      <Container className="relative py-28">
-        <span className="text-[11px] font-bold uppercase tracking-[.24em] text-[#f0d77b]">{content[isPersian ? 'hero_eyebrow_fa' : 'hero_eyebrow_en'] || (isPersian ? 'خراسانی گروپ · تأسیس ۱۳۸۷' : 'Khorasani Group · Est. 2008')}</span>
-        <h1 dir={isPersian ? 'rtl' : 'ltr'} className="mt-7 max-w-5xl whitespace-pre-line font-display text-5xl leading-[.96] tracking-tight sm:text-7xl md:text-8xl">{content[isPersian ? 'hero_title_fa' : 'hero_title_en'] || (isPersian ? 'خراسانی گروپ\nهمگام با جهان،\nدر مسیر پیشرفت.' : 'KHORASANI GROUP\nIn Step With the World.\nOn the Path to Progress.')}</h1>
-        <p dir={isPersian ? 'rtl' : 'ltr'} className="mt-5 font-display text-3xl text-white/95">{isPersian ? 'گروه خراسانی' : 'خراسانی گروپ'}</p>
-        <p dir={isPersian ? 'rtl' : 'ltr'} className="mt-7 max-w-lg whitespace-pre-line text-lg leading-8 text-white/85">{content[isPersian ? 'hero_description_fa' : 'hero_description_en'] || (isPersian ? 'با دقت، صداقت و چشم‌اندازی روشن برای ساختن فردایی نیرومند.' : 'Building with precision, integrity, and a clear vision for a stronger tomorrow.')}</p>
-        <div className="mt-10 flex flex-wrap gap-4"><Button href="/projects" light>{isPersian ? 'مشاهده پروژه‌ها' : 'Explore our projects'}</Button><Button href="/contact">{isPersian ? 'با ما در تماس شوید' : 'Start a conversation'}</Button></div>
-      </Container>
-      <div className="absolute bottom-8 right-8 hidden items-center gap-3 text-xs uppercase tracking-widest text-white/70 md:flex"><span className="h-px w-16 bg-gold" />01 / 04</div>
-    </section>
-    <section className="bg-green py-12 text-white"><Container><StatsCounter items={isPersian ? [[content.stats_years || '۱۵+', 'سال تجربه'], [content.stats_projects || '۱۲۰+', 'پروژه تکمیل‌شده'], [content.stats_provinces || '۱۴', 'ولایت تحت پوشش'], [content.stats_people || '۸۵۰+', 'نیروی کاری']] : [[content.stats_years || '15+', 'Years of excellence'], [content.stats_projects || '120+', 'Projects delivered'], [content.stats_provinces || '14', 'Provinces reached'], [content.stats_people || '850+', 'People employed']]} /></Container></section>
-    <section className="py-24"><Container><SectionHeading eyebrow={content[isPersian ? 'about_eyebrow_fa' : 'about_eyebrow_en'] || (isPersian ? 'معرفی شرکت' : 'Who we are')} title={content[isPersian ? 'about_title_fa' : 'about_title_en'] || (isPersian ? 'اعتماد، تخصص و پیشرفت.' : 'Built on trust. Driven by purpose.')} text={content[isPersian ? 'about_description_fa' : 'about_description_en'] || (isPersian ? 'خراسانی گروپ با تعهد به کیفیت، صداقت و توسعه پایدار فعالیت می‌کند.' : 'Khorasani Group delivers lasting value through quality, integrity, and local expertise.')} /><div className="mt-8"><SectionHeading eyebrow={content[isPersian ? 'services_eyebrow_fa' : 'services_eyebrow_en'] || (isPersian ? 'خدمات ما' : 'What we do')} title={content[isPersian ? 'services_title_fa' : 'services_title_en'] || (isPersian ? 'تخصصی که نتیجه می‌سازد.' : 'Expertise that delivers.')} text={content[isPersian ? 'services_description_fa' : 'services_description_en'] || (isPersian ? 'از پی‌ریزی تا تکمیل، خدمات یکپارچه ما ایده‌های بزرگ را به واقعیت‌های ماندگار تبدیل می‌کند.' : 'From the ground up, our integrated services turn ambitious ideas into enduring realities.')} /></div><div className="grid gap-1 bg-slate-200 md:grid-cols-3">{services.slice(0, 6).map((service, index) => <ServiceCard key={service.title} service={isPersian ? { ...service, title: persianServices[index] } : service} />)}</div></Container></section>
-    <section className="bg-mist py-24"><Container><SectionHeading eyebrow={content[isPersian ? 'projects_eyebrow_fa' : 'projects_eyebrow_en'] || (isPersian ? 'پروژه‌های منتخب' : 'Selected work')} title={content[isPersian ? 'projects_title_fa' : 'projects_title_en'] || (isPersian ? 'پروژه‌هایی با هدف روشن.' : 'Projects with a purpose.')} text={content[isPersian ? 'projects_description_fa' : 'projects_description_en'] || (isPersian ? 'هر پروژه تعهدی برای کیفیت، اثرگذاری و پیشرفت است.' : 'Every project is a promise to deliver quality, impact, and progress.')} /><div className="grid gap-6 md:grid-cols-3">{projects.slice(0, 3).map((project, index) => <ProjectCard key={project.title} project={isPersian ? { ...project, title: persianProjects[index] } : project} />)}</div></Container></section>
-    <section className="py-24"><Container><SectionHeading eyebrow={content[isPersian ? 'partners_eyebrow_fa' : 'partners_eyebrow_en'] || (isPersian ? 'همکاران ما' : 'Trusted by many')} title={content[isPersian ? 'partners_title_fa' : 'partners_title_en'] || (isPersian ? 'همراه در مسیر پیشرفت.' : 'Partners in progress.')} centered /><PartnerLogos names={partners} /></Container></section>
-    <section className="bg-navy py-16 text-white"><Container className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center"><div dir={isPersian ? 'rtl' : 'ltr'}><span className="text-[11px] font-bold uppercase tracking-[.18em] text-[#e5c477]">{content[isPersian ? 'cta_eyebrow_fa' : 'cta_eyebrow_en'] || (isPersian ? 'با ما بسازید' : 'Let’s build together')}</span><h2 className="mt-3 font-display text-4xl">{content[isPersian ? 'cta_title_fa' : 'cta_title_en'] || (isPersian ? 'پروژه‌ای در ذهن دارید؟' : 'Have a project in mind?')}</h2><p className="mt-3 text-slate-300">{content[isPersian ? 'cta_description_fa' : 'cta_description_en'] || ''}</p></div><Button href="/contact" light>{isPersian ? 'تماس با ما' : 'Start a conversation'}</Button></Container></section>
-  </main>
+  const fa = language === 'fa'
+  const dir = fa ? 'rtl' : 'ltr'
+
+  const [content, setContent] = useState<HomepageContent>({})
+  const [featuredIds, setFeaturedIds] = useState<string[]>([])
+  const [settingsLoading, setSettingsLoading] = useState(true)
+  const [settingsError, setSettingsError] = useState(false)
+
+  const loadSettings = useCallback(async () => {
+    setSettingsLoading(true)
+    setSettingsError(false)
+    try {
+      const response = await fetch('/api/settings/public')
+      if (!response.ok) throw new Error(`Request failed: ${response.status}`)
+      const records = (await response.json()) as Array<{ key: string; value: Record<string, unknown> }>
+      const homepage = records.find(record => record.key === 'homepage')?.value || {}
+      const next: HomepageContent = {}
+      Object.entries(homepage).forEach(([key, value]) => {
+        if (typeof value === 'string') next[key] = value
+      })
+      setContent(next)
+      const ids = homepage.featured_project_ids
+      setFeaturedIds(Array.isArray(ids) ? ids.map(String) : [])
+    } catch {
+      setSettingsError(true)
+    } finally {
+      setSettingsLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    void loadSettings()
+    const refresh = () => void loadSettings()
+    window.addEventListener('focus', refresh)
+    window.addEventListener('homepage-settings-updated', refresh)
+    return () => {
+      window.removeEventListener('focus', refresh)
+      window.removeEventListener('homepage-settings-updated', refresh)
+    }
+  }, [loadSettings])
+
+  const servicesData = usePublishedData<PublicService[]>('/api/services')
+  const projectsData = usePublishedData<PublicProject[]>('/api/projects')
+  const partnersData = usePublishedData<Partner[]>('/api/partners')
+
+  const serviceItems = Array.isArray(servicesData.data) ? servicesData.data : []
+  const projectItems = Array.isArray(projectsData.data) ? projectsData.data : []
+  const partnerItems = Array.isArray(partnersData.data) ? partnersData.data : []
+  const featuredProjects = featuredIds
+    .map(id => projectItems.find(project => String(project.id) === id))
+    .filter((project): project is PublicProject => Boolean(project))
+
+  const heroImage = content.hero_image_url || ''
+  const heroTitle = pick(content, 'hero_title', language)
+  const heroSubtitle = pick(content, 'hero_description', language)
+  const badge = pick(content, 'hero_eyebrow', language)
+  const primaryText = pick(content, 'hero_primary_btn_text', language)
+  const primaryUrl = content.hero_primary_btn_url || ''
+  const secondaryText = pick(content, 'hero_secondary_btn_text', language)
+  const secondaryUrl = content.hero_secondary_btn_url || ''
+
+  const stats: Array<[string, string]> = [
+    [content.stats_years || '', pick(content, 'stats_years_label', language)],
+    [content.stats_projects || '', pick(content, 'stats_projects_label', language)],
+    [content.stats_provinces || '', pick(content, 'stats_provinces_label', language)],
+    [content.stats_people || '', pick(content, 'stats_people_label', language)],
+  ]
+  const hasStats = stats.some(([value]) => value.trim())
+
+  const introEyebrow = pick(content, 'about_eyebrow', language)
+  const introTitle = pick(content, 'about_title', language)
+  const introDescription = pick(content, 'about_description', language)
+  const introImage = content.about_image_url || ''
+  const hasIntro = Boolean(introEyebrow || introTitle || introDescription || introImage)
+
+  const servicesEyebrow = pick(content, 'services_eyebrow', language)
+  const servicesTitle = pick(content, 'services_title', language)
+  const servicesDescription = pick(content, 'services_description', language)
+  const hasServices = Boolean(servicesEyebrow || servicesTitle || servicesDescription || serviceItems.length)
+
+  const projectsEyebrow = pick(content, 'projects_eyebrow', language)
+  const projectsTitle = pick(content, 'projects_title', language)
+  const projectsDescription = pick(content, 'projects_description', language)
+  const hasProjects = Boolean(projectsEyebrow || projectsTitle || projectsDescription || featuredProjects.length)
+
+  const partnersEyebrow = pick(content, 'partners_eyebrow', language)
+  const partnersTitle = pick(content, 'partners_title', language)
+  const partnersDescription = pick(content, 'partners_description', language)
+  const hasPartners = Boolean(partnersEyebrow || partnersTitle || partnersDescription || partnerItems.length)
+
+  const ctaEyebrow = pick(content, 'cta_eyebrow', language)
+  const ctaTitle = pick(content, 'cta_title', language)
+  const ctaDescription = pick(content, 'cta_description', language)
+  const ctaButtonText = pick(content, 'cta_btn_text', language)
+  const ctaButtonUrl = content.cta_btn_url || ''
+
+  const seoTitle = (heroTitle.split('\n')[0] || '').trim() || (fa ? 'خانه' : 'Home')
+
+  return (
+    <main>
+      <SEO title={seoTitle} description={heroSubtitle} />
+      {settingsError ? (
+        <ErrorState
+          title={fa ? 'دریافت صفحه اصلی ناموفق بود.' : 'The homepage could not be loaded.'}
+          text={fa ? 'اتصال به سرور برقرار نشد. لطفاً دوباره تلاش کنید.' : 'The server could not be reached. Please try again.'}
+          retryLabel={fa ? 'تلاش مجدد' : 'Retry'}
+          onRetry={loadSettings}
+        />
+      ) : settingsLoading ? (
+        <LoadingState label={fa ? 'در حال بارگذاری صفحه اصلی...' : 'Loading homepage...'} />
+      ) : (
+        <>
+          <section
+            className="relative flex min-h-[calc(100vh-32px)] items-center overflow-hidden bg-cover bg-center text-white"
+            style={{
+              backgroundImage: heroImage
+                ? `linear-gradient(90deg,rgba(11,122,59,.92),rgba(55,65,81,.52)),url(${heroImage})`
+                : 'linear-gradient(90deg,rgba(11,122,59,.92),rgba(55,65,81,.52))',
+            }}
+          >
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgba(201,162,39,.28),transparent_32%)]" />
+            <Container className="relative py-28">
+              {badge && <span dir={dir} className="text-[11px] font-bold uppercase tracking-[.24em] text-[#f0d77b]">{badge}</span>}
+              {heroTitle && <h1 dir={dir} className="mt-7 max-w-5xl whitespace-pre-line font-display text-5xl leading-[.96] tracking-tight sm:text-7xl md:text-8xl">{heroTitle}</h1>}
+              {heroSubtitle && <p dir={dir} className="mt-7 max-w-lg whitespace-pre-line text-lg leading-8 text-white/85">{heroSubtitle}</p>}
+              {(primaryText && primaryUrl) || (secondaryText && secondaryUrl) ? (
+                <div className="mt-10 flex flex-wrap gap-4">
+                  {primaryText && primaryUrl && <Button href={primaryUrl} light>{primaryText}</Button>}
+                  {secondaryText && secondaryUrl && <Button href={secondaryUrl}>{secondaryText}</Button>}
+                </div>
+              ) : null}
+            </Container>
+          </section>
+
+          {hasStats && (
+            <section className="bg-green py-12 text-white">
+              <Container>
+                <StatsCounter items={stats} />
+              </Container>
+            </section>
+          )}
+
+          {hasIntro && (
+            <section className="py-24">
+              <Container>
+                <div className={`grid items-center gap-10 ${introImage ? 'md:grid-cols-2' : ''}`}>
+                  <SectionHeading eyebrow={introEyebrow} title={introTitle} text={introDescription} />
+                  {introImage && <img src={introImage} alt={introTitle} className="h-80 w-full object-cover md:h-[420px]" loading="lazy" />}
+                </div>
+              </Container>
+            </section>
+          )}
+
+          {hasServices && (
+            <section className="py-24">
+              <Container>
+                <SectionHeading eyebrow={servicesEyebrow} title={servicesTitle} text={servicesDescription} />
+                {serviceItems.length > 0 && (
+                  <div className="grid gap-1 bg-slate-200 md:grid-cols-3">
+                    {serviceItems.map(service => (
+                      <ServiceCard
+                        key={service.id}
+                        service={{ title: service.title, text: service.description || '', image: service.image_url || '', icon: service.icon || '' }}
+                      />
+                    ))}
+                  </div>
+                )}
+              </Container>
+            </section>
+          )}
+
+          {hasProjects && (
+            <section className="bg-mist py-24">
+              <Container>
+                <SectionHeading eyebrow={projectsEyebrow} title={projectsTitle} text={projectsDescription} />
+                {featuredProjects.length > 0 && (
+                  <div className="grid gap-6 md:grid-cols-3">
+                    {featuredProjects.map(project => (
+                      <ProjectCard
+                        key={project.id}
+                        project={{
+                          title: project.title,
+                          location: project.location || '',
+                          status: project.status || '',
+                          progress: project.progress,
+                          image: project.image_url || '',
+                          description: project.description || '',
+                        }}
+                      />
+                    ))}
+                  </div>
+                )}
+              </Container>
+            </section>
+          )}
+
+          {hasPartners && (
+            <section className="py-24">
+              <Container>
+                <SectionHeading eyebrow={partnersEyebrow} title={partnersTitle} text={partnersDescription} centered />
+                {partnerItems.length > 0 && (
+                  <div className="grid grid-cols-2 gap-8 md:grid-cols-6">
+                    {partnerItems.map(partner => (
+                      <div className="flex h-20 items-center justify-center" key={partner.id}>
+                        {partner.logo_url ? (
+                          <img src={partner.logo_url} alt={partner.name} className="max-h-16 w-auto max-w-full object-contain" loading="lazy" />
+                        ) : (
+                          <span className="text-sm font-bold tracking-widest text-slate-400">{partner.name}</span>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </Container>
+            </section>
+          )}
+
+          {ctaTitle && (
+            <section className="bg-navy py-16 text-white">
+              <Container className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+                <div dir={dir}>
+                  {ctaEyebrow && <span className="text-[11px] font-bold uppercase tracking-[.18em] text-[#e5c477]">{ctaEyebrow}</span>}
+                  <h2 className="mt-3 font-display text-4xl">{ctaTitle}</h2>
+                  {ctaDescription && <p className="mt-3 text-slate-300">{ctaDescription}</p>}
+                </div>
+                {ctaButtonText && ctaButtonUrl && <Button href={ctaButtonUrl} light>{ctaButtonText}</Button>}
+              </Container>
+            </section>
+          )}
+        </>
+      )}
+    </main>
+  )
 }

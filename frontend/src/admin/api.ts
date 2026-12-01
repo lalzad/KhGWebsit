@@ -1,4 +1,10 @@
+import { normalizeLanguage } from '../utils/language'
+
 const API = import.meta.env.VITE_API_URL || '/api'
+
+function withLanguage<T extends Record<string, unknown>>(body: T): T {
+  return 'language' in body ? { ...body, language: normalizeLanguage(body.language) } : body
+}
 
 export async function api<T>(path: string, options: RequestInit = {}) {
   const headers = new Headers(options.headers)
@@ -18,14 +24,15 @@ export const logout = () => api<void>('/auth/logout', { method: 'POST' })
 export const me = () => api<{ user: AdminUser }>('/auth/me')
 export const getModule = <T>(module: string) => api<T[]>(`/admin/modules/${module}`)
 export async function saveModule<T>(module: string, body: Record<string, unknown>) {
-  if (module === 'settings' && typeof body.key === 'string') {
+  const payload = withLanguage(body)
+  if (module === 'settings' && typeof payload.key === 'string') {
     const records = await api<Array<{ id: string; key: string }>>('/admin/modules/settings')
-    const existing = records.find(record => record.key === body.key)
-    if (existing) return updateModule<T>('settings', existing.id, body)
+    const existing = records.find(record => record.key === payload.key)
+    if (existing) return updateModule<T>('settings', existing.id, payload)
   }
-  return api<T>(`/admin/modules/${module}`, { method: 'POST', body: JSON.stringify(body) })
+  return api<T>(`/admin/modules/${module}`, { method: 'POST', body: JSON.stringify(payload) })
 }
-export const updateModule = <T>(module: string, id: string, body: Record<string, unknown>) => api<T>(`/admin/modules/${module}/${id}`, { method: 'PATCH', body: JSON.stringify(body) })
+export const updateModule = <T>(module: string, id: string, body: Record<string, unknown>) => api<T>(`/admin/modules/${module}/${id}`, { method: 'PATCH', body: JSON.stringify(withLanguage(body)) })
 export const removeModule = (module: string, id: string) => api<void>(`/admin/modules/${module}/${id}`, { method: 'DELETE' })
 export const getUsers = () => api<AdminUserRecord[]>('/admin/admins')
 export const createUser = (body: { email: string; password: string; role: AdminRole }) => api<AdminUserRecord>('/admin/admins', { method: 'POST', body: JSON.stringify(body) })

@@ -3,6 +3,7 @@ import { Link, NavLink } from 'react-router-dom'
 import { navigationLinks } from '../utils/navigation'
 import logo from '../assets/khorasani-logo.jpg'
 import { useLanguage } from '../hooks/useLanguage'
+import { LANGUAGE_ENGLISH_NAMES, LANGUAGE_LABELS } from '../utils/language'
 
 export default function Navbar() {
   const [open, setOpen] = useState(false)
@@ -11,7 +12,7 @@ export default function Navbar() {
   useEffect(() => { fetch('/api/settings/public').then(response => response.json()).then(records => { const brand = records.find((record: { key: string }) => record.key === 'brand')?.value; if (brand?.logo_url) setLogoUrl(brand.logo_url) }).catch(() => undefined) }, [])
 
   const labels: Record<string, string> = language === 'fa'
-    ? { Home: 'خانه', 'About Us': 'درباره ما', Services: 'خدمات', Projects: 'پروژه‌ها', News: 'اخبار', Gallery: 'گالری', Charity: 'خیریه', 'Contact Us': 'تماس با ما' }
+    ? { Home: 'خانه', 'About Us': 'درباره ما', Services: 'خدمات', Projects: 'پروژه‌ها', News: 'اخبار', Gallery: 'گالری', 'Apartment Sales': 'فروشات', Charity: 'خیریه', 'Contact Us': 'تماس با ما' }
     : {}
 
   return (
@@ -46,7 +47,7 @@ export default function Navbar() {
                 {({ isActive }) => <>{labels[label] ?? label}<span className={`absolute bottom-1 left-1/2 h-0.5 -translate-x-1/2 bg-gold transition-all duration-300 ${isActive ? 'w-5' : 'w-0 group-hover:w-5'}`} /></>}
               </NavLink>
             ))}
-            <button className="mt-3 border-l border-slate-200 px-4 py-3 text-xs font-bold uppercase tracking-wider text-green transition hover:text-gold md:mt-0" onClick={() => setLanguage(language === 'en' ? 'fa' : 'en')} aria-label="Switch language">{language === 'en' ? 'فارسی' : 'English'}</button>
+            <button className="mt-3 border-l border-slate-200 px-4 py-3 text-xs font-bold uppercase tracking-wider text-green transition hover:text-gold md:mt-0" onClick={() => setLanguage(language === 'fa' ? 'en' : 'fa')} aria-label={`Switch to ${LANGUAGE_ENGLISH_NAMES[language === 'fa' ? 'en' : 'fa']}`}>{LANGUAGE_LABELS[language === 'fa' ? 'en' : 'fa']}</button>
           </nav>
         </div>
       </div>
